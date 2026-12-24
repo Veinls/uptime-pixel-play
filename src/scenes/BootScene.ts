@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { FONT, GAME_H, GAME_W } from '../config';
 import { drawGameTextures } from '../gfx/gameTextures';
+import * as api from '../net/api';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -41,13 +43,88 @@ export const COOLER_H = 24;
 export const DESK_W = 32;
 export const DESK_H = 22;
 
+const STEP_MS = 45;
+
+const MIN_LOAD_MS = 700;
+
+const SESSION_WAIT_MS = 1500;
+const BAR_W = 360;
+const BAR_H = 18;
+
 export class BootScene extends Phaser.Scene {
-  constructor() { super('boot'); }
-  create() {
-    for (const step of this.textureSteps()) step();
-    drawGameTextures(this);
-    this.scene.start('game');
+  constructor() {
+    super('boot');
   }
+
+  create() {
+    this.drawLoader();
+
+    const session = api.checkSession();
+
+    const steps = this.textureSteps();
+    steps.push(() => drawGameTextures(this));
+    const started = performance.now();
+    let i = 0;
+
+    const tick = () => {
+      if (i < steps.length) {
+        steps[i++]();
+        this.setProgress(i / steps.length);
+        this.time.delayedCall(STEP_MS, tick);
+        return;
+      }
+      this.setStatus('проверяем сессию...');
+
+      const timeout = new Promise((r) => setTimeout(r, SESSION_WAIT_MS));
+      void Promise.race([session, timeout]).then(() => {
+        const left = Math.max(0, MIN_LOAD_MS - (performance.now() - started));
+        this.time.delayedCall(left, () => this.scene.start('menu'));
+      });
+    };
+    tick();
+  }
+
+  // ---------- Экран загрузки ----------
+
+  private bar!: Phaser.GameObjects.Rectangle;
+  private pctText!: Phaser.GameObjects.Text;
+  private status!: Phaser.GameObjects.Text;
+
+  private drawLoader() {
+    const cx = GAME_W / 2;
+    const cy = GAME_H / 2;
+    this.add.rectangle(0, 0, GAME_W, GAME_H, 0x0b0d12).setOrigin(0);
+    this.add.text(cx, cy - 70, 'UPTIME PIXEL PLAY', { fontFamily: FONT, fontSize: '16px', color: '#7cf0ff' }).setOrigin(0.5);
+    this.add
+      .text(cx, cy - 42, 'симулятор дата-центра', { fontFamily: FONT, fontSize: '8px', color: '#7d8799' })
+      .setOrigin(0.5);
+
+    const x = cx - BAR_W / 2;
+    const y = cy;
+    this.add.rectangle(x - 4, y - 4, BAR_W + 8, BAR_H + 8, 0x2b3442).setOrigin(0);
+    this.add.rectangle(x - 2, y - 2, BAR_W + 4, BAR_H + 4, 0x0b0d12).setOrigin(0);
+    this.bar = this.add.rectangle(x, y, 0, BAR_H, 0x3ef07a).setOrigin(0);
+
+    for (let sx = x + 12; sx < x + BAR_W; sx += 12) this.add.rectangle(sx, y, 3, BAR_H, 0x0b0d12).setOrigin(0);
+    this.pctText = this.add
+      .text(cx, y + BAR_H + 22, '0%', { fontFamily: FONT, fontSize: '8px', color: '#e6edf3' })
+      .setOrigin(0.5);
+    this.status = this.add
+      .text(cx, y + BAR_H + 44, 'рисуем серверы...', { fontFamily: FONT, fontSize: '8px', color: '#4b5263' })
+      .setOrigin(0.5);
+  }
+
+  private setProgress(p: number) {
+
+    this.bar.setSize(Math.round((BAR_W * p) / 3) * 3, BAR_H);
+    this.pctText.setText(`${Math.round(p * 100)}%`);
+  }
+
+  private setStatus(s: string) {
+    this.status.setText(s);
+  }
+
+  // ---------- Текстуры ----------
 
   private textureSteps(): Array<() => void> {
     return [
