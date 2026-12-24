@@ -1,0 +1,151 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0b0d12;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  image-rendering: pixelated;
+}
+
+/* ---------- Форма входа поверх холста (src/ui/AuthOverlay.ts) ---------- */
+/* --k — масштаб холста относительно 960×540, его выставляет скрипт. */
+
+.auth-overlay {
+  --k: 1;
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  font-family: 'Press Start 2P', monospace;
+  color: #e6edf3;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.auth-overlay * {
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 0;
+}
+
+.auth-panel {
+  width: calc(400px * var(--k));
+  padding: calc(18px * var(--k));
+  background: #141821;
+  border: calc(2px * var(--k)) solid #7cf0ff;
+  box-shadow: calc(6px * var(--k)) calc(6px * var(--k)) 0 rgba(0, 0, 0, 0.6);
+  font-size: calc(8px * var(--k));
+  line-height: 1.6;
+}
+
+.auth-title {
+  font-size: calc(16px * var(--k));
+  color: #7cf0ff;
+  margin-bottom: calc(10px * var(--k));
+}
+
+.auth-hint {
+  color: #ffd23f;
+  margin-bottom: calc(10px * var(--k));
+}
+
+.auth-tabs {
+  display: flex;
+  gap: calc(6px * var(--k));
+  margin-bottom: calc(14px * var(--k));
+}
+
+.auth-tab,
+.auth-btn {
+  appearance: none;
+  cursor: pointer;
+  font-size: calc(8px * var(--k));
+  padding: calc(8px * var(--k)) calc(10px * var(--k));
+  background: #141821;
+  color: #7d8799;
+  border: calc(2px * var(--k)) solid #2b3442;
+  outline: none;
+}
+
+.auth-tab {
+  flex: 1;
+}
+
+.auth-tab.active {
+  color: #7cf0ff;
+  border-color: #7cf0ff;
+  background: #1a2233;
+}
+
+.auth-btn {
+  color: #e6edf3;
+}
+
+.auth-btn:hover,
+.auth-btn:focus-visible,
+.auth-tab:hover,
+.auth-tab:focus-visible {
+  border-color: #7cf0ff;
+}
+
+.auth-primary {
+  background: #1f3f7a;
+  border-color: #4f6fd0;
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: calc(10px * var(--k));
+}
+
+.auth-label-text {
+  display: block;
+  color: #7d8799;
+  margin-bottom: calc(6px * var(--k));
+}
+
+.auth-input {
+  display: block;
+  width: 100%;
+  font-size: calc(8px * var(--k));
+  padding: calc(8px * var(--k));
+  background: #0b0d12;
+  color: #e6edf3;
+  border: calc(2px * var(--k)) solid #2b3442;
+  outline: none;
+  caret-color: #7cf0ff;
+}
+
+.auth-input:focus {
+  border-color: #7cf0ff;
+}
+
+.auth-error {
+  min-height: calc(28px * var(--k));
+  color: #ff4d4d;
+  margin-bottom: calc(6px * var(--k));
+}
+
+.auth-row {
+  display: flex;
+  gap: calc(8px * var(--k));
+}
+
+.auth-row .auth-btn {
+  flex: 1;
+}
